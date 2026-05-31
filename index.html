@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Collection Apparel — Wolfsonian Digital Labs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <script src="subjects.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #C9A84C;
+      --gold-light: #E2C97E;
+      --gold-dim: rgba(201,168,76,0.15);
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --surface2: #1c1c1c;
+      --border: rgba(201,168,76,0.22);
+      --text: #f0ece0;
+      --text-dim: #888;
+      --font-sans: 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { overflow-x: hidden; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font-sans); min-height: 100vh; overflow-x: hidden; width: 100%; position: relative; }
+
+    /* HEADER */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; position: sticky; top: 0; z-index: 100;
+      background: rgba(10,10,10,0.94); backdrop-filter: blur(12px);
+    }
+    .header-left { display: flex; align-items: center; }
+    .header-site-link {
+      font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.1em;
+      color: rgba(240,236,224,0.55); text-transform: uppercase; text-decoration: none;
+      white-space: nowrap; transition: color 0.2s;
+    }
+    .header-site-link:hover { color: var(--text); }
+    nav { display: flex; gap: 0.25rem; align-items: center; }
+    nav button {
+      background: none; border: none; color: var(--text-dim); font-family: var(--font-mono);
+      font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase;
+      cursor: pointer; padding: 6px 12px; border-radius: 3px; transition: color 0.2s, background 0.2s;
+    }
+    nav button:hover { color: var(--gold); background: var(--gold-dim); }
+    .header-labs-link {
+      font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.1em;
+      color: rgba(240,236,224,0.55); text-transform: uppercase; text-decoration: none;
+      white-space: nowrap; transition: color 0.2s; margin-left: 0.5rem;
+    }
+    .header-labs-link:hover { color: var(--text); }
+
+    /* LOADING BAR */
+    .loading-bar { width: 100%; height: 2px; background: var(--surface2); overflow: hidden; position: fixed; top: 64px; left: 0; z-index: 99; display: none; }
+    .loading-bar.active { display: block; }
+    .loading-bar::after { content: ''; display: block; height: 100%; width: 35%; background: var(--gold); animation: loadslide 1s infinite ease-in-out; }
+    @keyframes loadslide { 0% { transform: translateX(-200%); } 100% { transform: translateX(400%); } }
+
+    /* HERO */
+    .hero {
+      text-align: center; padding: 3rem 2rem 2.5rem;
+      border-bottom: 1px solid var(--border); position: relative; overflow: hidden;
+      width: 100%;
+    }
+    .hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(201,168,76,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem; }
+    .hero h1 { font-size: clamp(1.8rem, 4vw, 2.9rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 1rem; }
+    .hero h1 em { font-style: normal; color: var(--gold); }
+    .hero p { max-width: 500px; margin: 0 auto; color: var(--text-dim); font-size: 0.88rem; line-height: 1.7; }
+
+    /* SEARCH */
+    .search-panel { max-width: 680px; margin: 2.5rem auto; padding: 0 2rem; width: 100%; }
+    .search-mode-tabs {
+      display: flex; margin-bottom: 1.25rem;
+      border: 1px solid var(--border); border-radius: 4px; overflow: hidden; width: fit-content;
+    }
+    .search-mode-tabs button {
+      background: none; border: none; font-family: var(--font-mono); font-size: 0.75rem;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim);
+      padding: 8px 20px; cursor: pointer; transition: all 0.2s;
+    }
+    .search-mode-tabs button.active { background: var(--gold); color: #000; font-weight: 500; }
+    .search-mode-tabs button:not(.active):hover { background: var(--gold-dim); color: var(--gold); }
+    .search-row { display: flex; gap: 0.75rem; align-items: stretch; }
+    .search-input-wrap { flex: 1; }
+    .search-input-wrap input,
+    .autocomplete-wrap input {
+      width: 100%; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 4px; color: var(--text); font-family: var(--font-mono);
+      font-size: 1rem; padding: 1rem 1.25rem; outline: none; transition: border-color 0.2s;
+      height: 56px; box-sizing: border-box;
+    }
+    .search-input-wrap input::placeholder,
+    .autocomplete-wrap input::placeholder { color: var(--text-dim); opacity: 1; }
+    .search-input-wrap input:focus,
+    .autocomplete-wrap input:focus { border-color: var(--gold); background: #1a1a1a; }
+    .search-btn { height: 56px; }
+    .search-btn {
+      background: var(--gold); color: #000; border: none; border-radius: 4px;
+      font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500;
+      letter-spacing: 0.08em; text-transform: uppercase; padding: 0 1.5rem;
+      cursor: pointer; transition: background 0.2s; white-space: nowrap;
+    }
+    .search-btn:hover { background: var(--gold-light); }
+    .reset-btn {
+      height: 56px; background: none; border: 1px solid var(--border);
+      color: var(--text-dim); border-radius: 4px; font-family: var(--font-mono);
+      font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 0 1.25rem; cursor: pointer; transition: all 0.2s; white-space: nowrap;
+      display: none;
+    }
+    .reset-btn.visible { display: block; }
+    .reset-btn:hover { color: var(--gold); border-color: var(--gold); }
+    .search-hint { margin-top: 0.75rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-dim); letter-spacing: 0.06em; }
+    .status-msg { margin-top: 0.75rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--gold); letter-spacing: 0.06em; min-height: 1.2em; }
+
+    /* RESULTS */
+    .results-section { max-width: 1040px; margin: 0 auto; padding: 0 2rem 4rem; width: 100%; }
+    .results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); }
+    .results-count { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
+    .results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1.25rem; }
+    .results-grid.gallery-loading { pointer-events: none; }
+    .results-grid.gallery-loading .result-card { opacity: 0.5; cursor: wait; }
+
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px;
+      padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+    .skip-link {
+      position: absolute; top: -100%; left: 1rem;
+      background: var(--gold); color: #000;
+      font-family: var(--font-mono); font-size: 0.75rem;
+      font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 8px 16px; border-radius: 3px; text-decoration: none;
+      z-index: 9999; transition: top 0.2s;
+    }
+    .skip-link:focus { top: 1rem; }
+    .gallery-loading-banner {
+      display: none; align-items: center; gap: 0.6rem;
+      font-family: var(--font-mono); font-size: 0.75rem;
+      color: var(--gold); letter-spacing: 0.08em;
+      margin-bottom: 1rem;
+    }
+    .gallery-loading-banner.visible { display: flex; }
+    .gallery-loading-banner.ready { color: rgba(240,236,224,0.55); }
+    .gallery-loading-banner.ready .spinner { display: none; }
+    .gallery-loading-banner .spinner {
+      width: 12px; height: 12px; border-radius: 50%;
+      border: 2px solid rgba(201,168,76,0.25);
+      border-top-color: var(--gold);
+      animation: spin 0.7s linear infinite; flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .result-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+      overflow: hidden; cursor: pointer; transition: border-color 0.2s, transform 0.2s, opacity 0.3s;
+      position: relative;
+    }
+    .result-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+    .result-card:hover .card-overlay { opacity: 1; }
+    .card-overlay {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.55);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transition: opacity 0.2s; pointer-events: none;
+      z-index: 2;
+    }
+    .card-overlay-label {
+      font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--gold);
+      border: 1px solid var(--gold); padding: 6px 14px; border-radius: 2px;
+      background: rgba(0,0,0,0.4);
+    }
+    .result-thumb { width: 100%; aspect-ratio: 1; object-fit: contain; object-position: center top; display: block; background: var(--surface2); }
+    .result-thumb-placeholder {
+      width: 100%; aspect-ratio: 1; background: var(--surface2); display: flex;
+      align-items: center; justify-content: center; color: var(--text-dim);
+      font-family: var(--font-mono); font-size: 0.75rem; text-align: center; padding: 1rem;
+    }
+    .result-meta { padding: 0.75rem; }
+    .result-accession { font-family: var(--font-mono); font-size: 0.75rem; color: var(--gold); letter-spacing: 0.06em; margin-bottom: 0.25rem; }
+    .result-title { font-size: 0.8rem; color: var(--text); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    /* STATE PANEL */
+    .state-panel { text-align: center; padding: 4rem 2rem; color: var(--text-dim); }
+    .state-panel .state-icon { font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.35; }
+    .state-panel p { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; }
+
+    /* T-SHIRT MODAL */
+    .tshirt-modal { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.93); backdrop-filter: blur(8px); overflow: hidden; }
+    .tshirt-modal.open { display: flex; align-items: center; justify-content: center; }
+    .tshirt-modal-inner {
+      width: 100%; max-width: 900px; padding: 1.5rem 2rem 2rem;
+      display: flex; flex-direction: column; align-items: center; gap: 1.25rem; position: relative;
+      overflow-x: hidden; box-sizing: border-box;
+    }
+    .modal-topbar { width: 100%; display: flex; align-items: flex-start; justify-content: space-between; }
+    .modal-item-meta { text-align: left; }
+    .modal-accession { font-family: var(--font-mono); font-size: 0.75rem; color: var(--gold); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.3rem; }
+    .modal-title { font-size: 0.95rem; font-weight: 500; color: var(--text); max-width: 500px; line-height: 1.4; }
+    .modal-date { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-dim); margin-top: 0.25rem; }
+    .modal-catalog-link { font-family: var(--font-mono); font-size: 0.75rem; color: var(--gold); text-decoration: none; letter-spacing: 0.06em; margin-top: 0.4rem; display: inline-block; }
+    .modal-catalog-link:hover { text-decoration: underline; }
+    .modal-close {
+      background: none; border: 1px solid var(--border); color: var(--text-dim);
+      font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 6px 14px; border-radius: 3px; cursor: pointer; transition: all 0.2s; flex-shrink: 0;
+    }
+    .modal-close:hover { color: var(--gold); border-color: var(--gold); }
+
+    /* T-SHIRT STAGE */
+    .viewer-stage { position: relative; overflow: hidden; }
+    .viewer-stage.shape-tshirt   { width: 440px; height: 480px; }
+    .viewer-stage.shape-tote     { width: 400px; height: 460px; }
+    .viewer-stage.shape-umbrella { width: 460px; height: 380px; }
+    .viewer-stage.shape-mug      { width: 440px; height: 420px; }
+    /* Clip applied to image container only — outlines sit above, unclipped */
+    .viewer-stage.shape-tshirt   .viewer-image-container { clip-path: url(#clip-tshirt); }
+    .viewer-stage.shape-tote     .viewer-image-container { clip-path: url(#clip-tote); }
+    .viewer-stage.shape-umbrella .viewer-image-container { clip-path: url(#clip-umbrella); }
+    .viewer-stage.shape-mug      .viewer-image-container { clip-path: url(#clip-mug); }
+
+    /* Shape selector tabs */
+    .shape-tabs { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
+    .shape-tab {
+      background: none; border: 1px solid var(--border); color: var(--text-dim);
+      font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.1em;
+      text-transform: uppercase; padding: 5px 14px; border-radius: 3px;
+      cursor: pointer; transition: all 0.2s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .shape-tab svg { flex-shrink: 0; }
+    .shape-tab.active { background: var(--gold); color: #000; border-color: var(--gold); font-weight: 500; }
+    .shape-tab.active svg path,
+    .shape-tab.active svg line,
+    .shape-tab.active svg circle { stroke: #000 !important; fill: #000 !important; }
+    .shape-tab.active svg path[fill="none"],
+    .shape-tab.active svg path[stroke] { fill: none !important; }
+    .shape-tab:not(.active):hover { color: var(--gold); border-color: var(--gold); }
+
+    /* Hidden SVG defs for clip-path */
+    .clip-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+    .viewer-image-container {
+      position: absolute; inset: 0;
+      overflow: hidden; cursor: grab;
+      /* clip-path applied via .shape-X .viewer-image-container compound selector */
+    }
+
+    .viewer-image-container:active { cursor: grabbing; }
+    .viewer-image-container img {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      object-fit: contain; object-position: center top; transform-origin: center top;
+      user-select: none; pointer-events: none;
+      will-change: transform;
+    }
+
+    /* T-shirt outline SVG on top */
+    .viewer-outline { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+
+    /* CONTROLS */
+    .tshirt-controls { display: flex; align-items: center; gap: 0.75rem; }
+    .ctrl-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      font-family: var(--font-mono); font-size: 1.1rem; width: 38px; height: 38px;
+      border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.2s, color 0.2s; line-height: 1;
+    }
+    .ctrl-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .ctrl-label { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-dim); min-width: 42px; text-align: center; }
+
+
+    .ctrl-reset {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text-dim);
+      font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 6px 14px; border-radius: 3px; cursor: pointer; transition: all 0.2s;
+    }
+    .ctrl-reset:hover { color: var(--gold); border-color: var(--gold); }
+
+    /* INFO SECTIONS */
+    .info-sections { max-width: 680px; margin: 0 auto 5rem; padding: 0 2rem; display: grid; gap: 1rem; }
+    .info-block { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    .info-block summary {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.25rem; cursor: pointer; font-family: var(--font-mono);
+      font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--text); list-style: none; user-select: none;
+    }
+    .info-block summary::-webkit-details-marker { display: none; }
+    .info-block summary::after { content: '+'; font-size: 1rem; font-weight: 300; }
+    .info-block[open] summary::after { content: '−'; }
+    .info-content { padding: 1rem 1.25rem 1.25rem; font-size: 0.875rem; line-height: 1.75; color: var(--text); border-top: 1px solid var(--border); }
+    .info-content p + p { margin-top: 0.75rem; }
+    .info-content strong { color: var(--text); font-weight: 500; }
+
+    /* FOOTER */
+    footer { border-top: 1px solid var(--border); padding: 1.5rem 2rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+    footer .foot-left { font-family: var(--font-mono); font-size: 0.75rem; color: rgba(240,236,224,0.65); letter-spacing: 0.08em; }
+    footer .foot-right { font-family: var(--font-mono); font-size: 0.75rem; color: rgba(240,236,224,0.65); letter-spacing: 0.1em; text-transform: uppercase; }
+
+
+    /* ── Autocomplete dropdown ── */
+    .autocomplete-wrap { position: relative; flex: 1; }
+    .autocomplete-dropdown {
+      position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+      background: #1a1a1a; border: 1px solid var(--border);
+      border-radius: 4px; z-index: 200; max-height: 260px; overflow-y: auto;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    }
+    .autocomplete-dropdown:empty { display: none; }
+    .ac-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 12px; cursor: pointer;
+      font-size: 0.85rem; color: var(--text);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      transition: background 0.12s;
+    }
+    .ac-item:last-child { border-bottom: none; }
+    .ac-item:hover, .ac-item.active { background: var(--gold-dim); color: var(--gold); }
+    .ac-item .ac-count {
+      font-family: var(--font-mono); font-size: 0.75rem;
+      color: var(--text-dim); margin-left: 0.75rem; white-space: nowrap;
+    }
+    .ac-item mark { background: none; color: var(--gold); font-weight: 600; }
+
+    /* ── Shuffle / pagination ── */
+    .results-actions { display: flex; align-items: center; gap: 0.75rem; }
+    .shuffle-btn {
+      background: none; border: 1px solid var(--border); color: var(--text-dim);
+      font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em;
+      text-transform: uppercase; padding: 6px 14px; border-radius: 3px;
+      cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 0.4rem;
+    }
+    .shuffle-btn:hover { color: var(--gold); border-color: var(--gold); }
+    .shuffle-btn:disabled { opacity: 0.3; cursor: default; }
+    .page-indicator { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-dim); }
+
+
+    /* ── TABLET (768px and below) ─────────────────────────── */
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media (max-width: 768px) {
+      /* Search */
+      .search-panel { padding: 0 1.25rem; }
+
+      /* Results grid — 3 columns on tablet */
+      .results-grid { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+
+      /* Modal */
+      .tshirt-modal-inner { padding: 1rem 1rem 1.5rem; gap: 1rem; }
+      .modal-title { font-size: 0.88rem; }
+
+      /* Viewer stage — fluid for tablet */
+      .viewer-stage.shape-tshirt   { width: min(360px, 80vw); height: min(392px, 87vw); }
+      .viewer-stage.shape-tote     { width: min(330px, 73vw); height: min(380px, 84vw); }
+      .viewer-stage.shape-umbrella { width: min(360px, 80vw); height: min(296px, 65vw); }
+      .viewer-stage.shape-mug      { width: min(360px, 80vw); height: min(344px, 76vw); }
+
+      /* Shape tabs */
+      .shape-tabs { gap: 0.35rem; }
+      .shape-tab { padding: 5px 10px; font-size: 0.75rem; }
+
+      /* Info sections */
+      .info-sections { padding: 0 1.25rem; }
+    }
+
+    /* ── MOBILE (520px and below) ─────────────────────────── */
+    @media (max-width: 520px) {
+      /* Header — Wolfsonian–FIU only on mobile */
+      header { padding: 0 1rem; height: 52px; overflow: hidden; }
+      .header-pipe { display: none; }
+      .header-left span.header-site-link { display: none; }
+      .header-labs-link { display: none; }
+      nav button { display: none; }
+      nav { gap: 0; }
+
+      /* Hero */
+      .hero { padding: 2rem 1rem 1.5rem; }
+      .hero h1 { font-size: 1.6rem; }
+
+      /* Search */
+      .search-panel { margin: 1.5rem auto; padding: 0 1rem; }
+      .search-mode-tabs button { padding: 7px 14px; }
+      .search-input-wrap input,
+      .autocomplete-wrap input { font-size: 1rem; height: 48px; padding: 0.75rem 1rem; }
+      .search-btn { height: 48px; padding: 0 1rem; font-size: 0.75rem; }
+      .reset-btn  { height: 48px; padding: 0 0.75rem; font-size: 0.75rem; }
+
+      /* Results grid — 2 columns on mobile */
+      .results-section { padding: 0 1rem 3rem; }
+      .results-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+      .results-header { margin-bottom: 1rem; }
+
+      /* Modal inner */
+      .tshirt-modal-inner { padding: 0.75rem 0.75rem 1.25rem; gap: 0.75rem; width: 100%; max-width: 100vw; overflow-x: hidden; }
+      .modal-topbar { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+      .modal-close { align-self: flex-end; }
+      .modal-title { font-size: 0.85rem; }
+      .modal-accession { font-size: 0.75rem; }
+
+      /* Viewer stage — fluid, never wider than viewport */
+      .viewer-stage.shape-tshirt   { width: min(290px, 82vw); height: min(316px, 89vw); }
+      .viewer-stage.shape-tote     { width: min(270px, 76vw); height: min(310px, 87vw); }
+      .viewer-stage.shape-umbrella { width: min(290px, 82vw); height: min(239px, 67vw); }
+      .viewer-stage.shape-mug      { width: min(280px, 79vw); height: min(267px, 75vw); }
+
+      /* Shape tabs — fit in row, no overflow */
+      .shape-tabs { flex-wrap: nowrap; gap: 0.25rem; width: 100%; justify-content: center; }
+      .shape-tab { padding: 5px 6px; font-size: 0.75rem; flex: 1; justify-content: center; max-width: 33%; }
+      .shape-tab svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+      /* Controls */
+      .tshirt-controls { gap: 0.5rem; }
+      .ctrl-btn { width: 32px; height: 32px; font-size: 0.95rem; }
+
+  </style>
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Skip to content</a>
+<!-- Hidden SVG clip-path definition -->
+<svg class="clip-defs" aria-hidden="true">
+  <defs>
+    <!-- T-SHIRT: objectBoundingBox, mirrors gold outline -->
+    <clipPath id="clip-tshirt" clipPathUnits="objectBoundingBox">
+      <path d="M0.335,0 C0.36,0.005 0.385,0.018 0.40,0.035
+               C0.425,0.062 0.445,0.092 0.50,0.096
+               C0.555,0.092 0.575,0.062 0.60,0.035
+               C0.615,0.018 0.64,0.005 0.665,0
+               L1,0.183 L0.82,0.339 L0.76,0.293
+               L0.76,1 L0.24,1 L0.24,0.293
+               L0.18,0.339 L0,0.183 Z"/>
+    </clipPath>
+
+    <!-- MUG clip: cylindrical body only, no handle, no top rim -->
+    <!-- Stage 440x420. Body: x=30-330, y=60-390 -->
+    <clipPath id="clip-mug" clipPathUnits="objectBoundingBox">
+      <!-- Body: top boundary = bottom of top ellipse, base = bottom of base ellipse (matching ry=22) -->
+      <!-- Handle strap between outer and inner handle curves -->
+      <path d="M 0.0682,0.1429 C 0.0682,0.1718 0.2208,0.1952 0.4091,0.1952 C 0.5974,0.1952 0.7500,0.1718 0.7500,0.1429 L 0.7500,0.9429 C 0.7500,0.9718 0.5974,0.9952 0.4091,0.9952 C 0.2208,0.9952 0.0682,0.9718 0.0682,0.9429 Z M 0.7500,0.3452 L 0.7500,0.4167 C 0.8364,0.4167 0.9091,0.4762 0.9091,0.5714 C 0.9091,0.6667 0.8364,0.7262 0.7500,0.7262 L 0.7500,0.7976 C 0.8636,0.7976 0.9773,0.7262 0.9773,0.5714 C 0.9773,0.4167 0.8636,0.3452 0.7500,0.3452 Z"/>
+    </clipPath>
+
+    <!-- TOTE BAG clip: body only, top at y=165/460=0.358 -->
+    <clipPath id="clip-tote" clipPathUnits="objectBoundingBox">
+      <path d="
+        M 0.060,0.358 L 0.940,0.358
+        L 0.980,0.391 L 0.990,0.522 L 0.990,0.813
+        C 0.990,0.917 0.920,0.991 0.770,0.991
+        L 0.230,0.991
+        C 0.080,0.991 0.010,0.917 0.010,0.813
+        L 0.010,0.522 L 0.020,0.391 Z
+      "/>
+    </clipPath>
+
+    <!-- UMBRELLA clip: dome + 4-panel upward scallop -->
+    <clipPath id="clip-umbrella" clipPathUnits="objectBoundingBox">
+      <path d="
+        M 0.0217,0.5263
+        C 0.0217,0.2105 0.2348,0.0368 0.5000,0.0368
+        C 0.7652,0.0368 0.9783,0.2105 0.9783,0.5263
+        Q 0.8587,0.4579 0.7391,0.5263
+        Q 0.6196,0.4579 0.5000,0.5263
+        Q 0.3804,0.4579 0.2609,0.5263
+        Q 0.1413,0.4579 0.0217,0.5263
+        Z
+      "/>
+    </clipPath>
+  </defs>
+</svg>
+
+<!-- HEADER -->
+<header>
+  <div class="header-left">
+    <a class="header-site-link" href="https://wolfsonian.org" target="_blank" rel="noopener">Wolfsonian–FIU</a><span class="header-pipe" style="color:rgba(240,236,224,0.35);font-family:var(--font-mono);margin:0 0.25rem">|</span><span class="header-site-link">Collection Apparel</span><span class="header-pipe" style="color:rgba(240,236,224,0.35);font-family:var(--font-mono);margin:0 0.25rem">|</span><span class="header-site-link" style="opacity:0.7">Proof of Concept</span>
+  </div>
+  <nav>
+    <button type="button" onclick="openInfo('about')">About</button>
+    <button type="button" onclick="openInfo('how')">How It Works</button>
+    <span class="header-pipe" style="color:rgba(240,236,224,0.35);font-family:var(--font-mono);margin:0 0.25rem">|</span><a class="header-labs-link" href="https://labs.wolfsonian.org" target="_blank" rel="noopener">Wolfsonian Digital Labs</a>
+  </nav>
+</header>
+
+<div class="loading-bar" id="loadingBar"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <h1>What if the collection<br />could be worn or carried?</h1>
+  <p>Search objects by accession number or subject, then see how their imagery translates onto a T-shirt, tote bag, umbrella, or mug — an imaginative lens on the Wolfsonian's holdings.</p>
+</section>
+
+<!-- SEARCH -->
+<section class="search-panel" id="main-content">
+  <h2 class="sr-only">Search the Collection</h2>
+  <div class="search-mode-tabs">
+    <button type="button" class="active" id="tabAccession" onclick="setMode('accession')">Accession No.</button>
+    <button type="button" id="tabSubject" onclick="setMode('subject')">Subject</button>
+  </div>
+  <div class="search-row">
+    <div class="autocomplete-wrap" id="autocompleteWrap">
+      <input type="text" id="searchInput" placeholder="e.g. 85.4.91" autocomplete="off" spellcheck="false" aria-label="Search collection" aria-describedby="searchHint" />
+      <div class="autocomplete-dropdown" id="acDropdown"></div>
+    </div>
+    <button type="button" class="search-btn" onclick="runSearch()">Search</button>
+    <button type="button" class="reset-btn" id="resetBtn" onclick="resetAll()">Reset</button>
+  </div>
+  <p class="search-hint" id="searchHint">Enter an accession number — partial matches supported</p>
+  <p class="status-msg" id="statusMsg" aria-live="polite" aria-atomic="true"></p>
+</section>
+
+<!-- RESULTS -->
+<section class="results-section" id="resultsSection" aria-label="Search results" style="display:none">
+  <div class="results-header">
+    <span class="results-count" id="resultsCount" aria-live="polite" aria-atomic="true"></span>
+    <div class="results-actions">
+      <span class="page-indicator" id="pageIndicator"></span>
+      <button type="button" class="shuffle-btn" id="shuffleBtn" onclick="showNextPage()">
+        <span>Next 20</span> ↻
+      </button>
+    </div>
+  </div>
+  <div class="gallery-loading-banner" id="galleryBanner">
+    <div class="spinner" id="gallerySpinner"></div>
+    <span id="galleryBannerText" aria-live="polite" aria-atomic="true">Gallery loading — thumbnails must finish before opening the viewer</span>
+  </div>
+  <div class="results-grid" id="resultsGrid"></div>
+</section>
+
+<div class="state-panel" id="statePanel">
+  <div class="state-icon" style="display:flex;gap:8px;justify-content:center;opacity:0.5"><svg width="28" height="28" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:inline-block"><path d="M6,0 C6.5,1 7.5,2 10,2 C12.5,2 13.5,1 14,0 L20,4 L16.5,7.5 L15,6.5 L15,20 L5,20 L5,6.5 L3.5,7.5 L0,4 Z" fill="currentColor"/></svg><svg width="28" height="28" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block"><path d="M1,8 L19,8 L20,20 L0,20 Z" fill="currentColor"/><path d="M5,8 C5,4 6.5,1 8,1 C9.5,1 10.5,4 10.5,8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M9.5,8 C9.5,4 10.5,1 12,1 C13.5,1 15,4 15,8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><svg width="28" height="28" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block"><path d="M1,11 C1,5 5,1 10,1 C15,1 19,5 19,11" fill="currentColor"/><path d="M1,11 Q3.75,9 6.5,11 Q9.25,9 10,11 Q11.75,9 13.5,11 Q16.25,9 19,11" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="10" y1="11" x2="10" y2="18" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M10,18 C10,20 8,20 7,19" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+  <p>Search the collection above to begin</p>
+</div>
+
+<!-- INFO SECTIONS -->
+<section class="info-sections" aria-label="About this tool">
+  <details class="info-block" id="about">
+    <summary>About This Tool</summary>
+    <div class="info-content">
+      <p><em>Collection Apparel</em> is an experimental browser in Wolfsonian Digital Labs that invites you to imagine objects from the museum's collection on everyday wearable and carried objects. By rendering collection imagery within the silhouettes of a T-shirt, tote bag, umbrella, or mug, the tool offers a new way of reading design objects — their patterns, imagery, and visual rhetoric — outside the traditional frame of a vitrine or catalog record.</p>
+      <p>This tool is part of an ongoing effort at the Wolfsonian–FIU to build experimental interfaces that open the collection to new interpretive possibilities.</p>
+      <p>Collection Apparel works from a static snapshot of the Wolfsonian digital catalogue, drawing on records that currently have images associated with them — approximately 56,000 objects as of May 2026.</p>
+    </div>
+  </details>
+  <details class="info-block" id="how">
+    <summary>How It Works</summary>
+    <div class="info-content">
+      <p>Use the <strong>Accession No.</strong> tab to find a specific object by its catalogue number — partial matches are supported. Use the <strong>Subject</strong> tab to browse thematically: click the search field to see all available subject categories, or start typing to filter them. Select a category from the dropdown and press Search.</p>
+      <p>Results appear as a randomised gallery of up to 20 thumbnails at a time. Wait for the gallery to finish loading — once the prompt <em>Choose an image to see it as apparel</em> appears, the images are ready to open. Use <strong>Next 20</strong> to shuffle through further results, or <strong>Reset</strong> to clear the search and start again.</p>
+      <p>Click any thumbnail to open the <strong>Apparel Viewer</strong>. The object always opens as a <strong>T-Shirt</strong> by default. Switch between <strong>T-Shirt</strong>, <strong>Tote Bag</strong>, and <strong>Umbrella</strong> using the shape tabs at the top of the viewer. Use <strong>+ / −</strong> or the scroll wheel to zoom, and drag to reposition the image within the silhouette. Hit <strong>Reset</strong> to restore the default zoom and position.</p>
+    </div>
+  </details>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="foot-left">© The Wolfsonian–Florida International University · Digital Labs</span>
+  <span class="foot-right">Collection Apparel · v1.0</span>
+</footer>
+
+<!-- OBJECT VIEWER MODAL -->
+<div class="tshirt-modal" id="tshirtModal" role="dialog" aria-modal="true" aria-label="Apparel Viewer">
+  <div class="tshirt-modal-inner">
+
+    <div class="modal-topbar">
+      <div class="modal-item-meta">
+        <p class="modal-accession" id="modalAccession"></p>
+        <p class="modal-title" id="modalTitle"></p>
+        <p class="modal-date" id="modalDate"></p>
+        <a class="modal-catalog-link" id="modalCatalogLink" href="" target="_blank" style="display:none">View in Digital Catalog ↗</a>
+      </div>
+      <button type="button" class="modal-close" id="modalCloseBtn" onclick="closeModal()">✕ Close</button>
+    </div>
+
+    <!-- Shape selector -->
+    <div class="shape-tabs">
+      <button type="button" class="shape-tab active" id="tabTshirt"   onclick="setShape('tshirt')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:inline-block;vertical-align:middle">
+  <path d="M6,0 C6.5,1 7.5,2 10,2 C12.5,2 13.5,1 14,0 L20,4 L16.5,7.5 L15,6.5 L15,20 L5,20 L5,6.5 L3.5,7.5 L0,4 Z"
+    fill="none" stroke="white" stroke-width="1.2" stroke-linejoin="round"/>
+</svg> T-Shirt</button>
+      <button type="button" class="shape-tab"        id="tabTote"     onclick="setShape('tote')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:inline-block;vertical-align:middle">
+  <path d="M1,8 L19,8 L19.5,9 L20,20 L0,20 L0.5,9 Z" fill="#e8dcc8" stroke="#e8dcc8" stroke-width="0.5"/>
+  <path d="M5,8 C5,4 6.5,1 8,1 C9.5,1 10.5,4 10.5,8 L8.5,8 C8.5,5 7.8,2.8 8,2.8 C7,2.8 6.5,5 6.5,8 Z" fill="#e8dcc8"/>
+  <path d="M9.5,8 C9.5,4 10.5,1 12,1 C13.5,1 15,4 15,8 L13,8 C13,5 12.5,2.8 12,2.8 C11.5,2.8 11,5 11,8 Z" fill="#e8dcc8"/>
+</svg> Tote Bag</button>
+      <button type="button" class="shape-tab"        id="tabMug"      onclick="setShape('mug')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:inline-block;vertical-align:middle">
+  <rect x="1" y="4" width="13" height="13" rx="1.5" fill="none" stroke="white" stroke-width="1.3"/>
+  <ellipse cx="7.5" cy="4" rx="6.5" ry="2" fill="none" stroke="white" stroke-width="1.3"/>
+  <path d="M14,7 C17,7 19,8.5 19,10.5 C19,12.5 17,14 14,14" fill="none" stroke="white" stroke-width="1.3" stroke-linecap="round"/>
+</svg> Mug</button>
+      <button type="button" class="shape-tab"        id="tabUmbrella" onclick="setShape('umbrella')"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:inline-block;vertical-align:middle">
+  <path d="M1,11 C1,5 5,1 10,1 C15,1 19,5 19,11" fill="none" stroke="white" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M1,11 Q3.75,9 6.5,11 Q9.25,9 10,11 Q11.75,9 13.5,11 Q16.25,9 19,11" fill="none" stroke="white" stroke-width="1.2"/>
+  <line x1="10" y1="11" x2="10" y2="18" stroke="white" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M10,18 C10,20 8,20 7,19" fill="none" stroke="white" stroke-width="1.2" stroke-linecap="round"/>
+</svg> Umbrella</button>
+    </div>
+
+    <!-- Viewer stage — class switches per shape -->
+    <div class="viewer-stage shape-tshirt" id="tshirtStage">
+
+      <!-- Clipped image layer -->
+      <div class="viewer-image-container" id="imageContainer">
+        <img id="tshirtImage" src="" alt="" draggable="false" aria-label="Collection object image"/>
+      </div>
+
+      <!-- SVG outlines — rendered on top of clipped image -->
+
+      <!-- MUG outline (440×420 viewBox) -->
+      <svg class="viewer-outline" id="outlineMug" viewBox="0 0 440 420" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:none">
+        <!-- Side walls only -->
+        <line x1="30" y1="60" x2="30" y2="396" stroke="rgba(255,255,255,0.70)" stroke-width="2"/>
+        <line x1="330" y1="60" x2="330" y2="396" stroke="rgba(255,255,255,0.70)" stroke-width="2"/>
+        <!-- Top outer rim (full ellipse — was perfect) -->
+        <ellipse cx="180" cy="60" rx="150" ry="22"
+          fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2"/>
+        <!-- Top inner rim depth (full ellipse — was perfect) -->
+        <ellipse cx="180" cy="60" rx="138" ry="16"
+          fill="none" stroke="rgba(255,255,255,0.40)" stroke-width="1.2"/>
+        <!-- Base — bottom arc only (valley curving down, no hill inside body) -->
+        <path d="M 30,396 A 150,22 0 0,0 330,396"
+          fill="none" stroke="rgba(255,255,255,0.50)" stroke-width="1.5"/>
+        <!-- Handle outer loop -->
+        <path d="M 330,145 C 380,145 430,175 430,240 C 430,305 380,335 330,335"
+          fill="none" stroke="rgba(255,255,255,0.70)" stroke-width="2" stroke-linecap="round"/>
+        <!-- Handle inner loop -->
+        <path d="M 330,175 C 368,175 400,200 400,240 C 400,280 368,305 330,305"
+          fill="none" stroke="rgba(255,255,255,0.70)" stroke-width="2" stroke-linecap="round"/>
+        <!-- Handle attach lines -->
+        <line x1="330" y1="145" x2="330" y2="175" stroke="rgba(255,255,255,0.50)" stroke-width="2"/>
+        <line x1="330" y1="305" x2="330" y2="335" stroke="rgba(255,255,255,0.50)" stroke-width="2"/>
+      </svg>
+
+      <!-- T-SHIRT outline -->
+      <svg class="viewer-outline" id="outlineTshirt" viewBox="0 0 440 480" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M147.4,0 C158.4,2.2 169.4,8.8 176,16.7 C187,29.9 195.8,44 220,46.2
+                 C244.2,44 253,29.9 264,16.7 C270.6,8.8 281.6,2.2 292.6,0
+                 L440,88 L360.8,162.8 L334.4,140.8 L334.4,480
+                 L105.6,480 L105.6,140.8 L79.2,162.8 L0,88 Z"
+          fill="none" stroke="rgba(255,255,255,0.70)" stroke-width="1.5"/>
+        <path d="M176,16.7 C187,30 196,44 220,46.2 C244,44 253,30 264,16.7"
+          fill="none" stroke="rgba(255,255,255,0.95)" stroke-width="1.5"/>
+        <line x1="105.6" y1="140.8" x2="105.6" y2="240" stroke="rgba(255,255,255,0.18)" stroke-width="1" stroke-dasharray="3,5"/>
+        <line x1="334.4" y1="140.8" x2="334.4" y2="240" stroke="rgba(255,255,255,0.18)" stroke-width="1" stroke-dasharray="3,5"/>
+      </svg>
+
+      <!-- TOTE BAG outline (400×460 viewBox) -->
+      <svg class="viewer-outline" id="outlineTote" viewBox="0 0 400 460" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:none">
+        <path d="
+          M 24,165 L 376,165
+          L 392,180 L 396,240 L 396,374
+          C 396,422 368,456 308,456
+          L 92,456
+          C 32,456 4,422 4,374
+          L 4,240 L 8,180 Z
+        " fill="none" stroke="rgba(232,220,200,0.80)" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M 84,165 C 84,90 104,10 125,10 C 146,10 166,90 166,165
+                 L 146,165 C 146,104 136,34 125,34 C 114,34 104,104 104,165 Z"
+          fill="rgba(232,220,200,0.85)" stroke="rgba(232,220,200,0.90)" stroke-width="1" stroke-linejoin="round"/>
+        <path d="M 234,165 C 234,90 254,10 275,10 C 296,10 316,90 316,165
+                 L 296,165 C 296,104 286,34 275,34 C 264,34 254,104 254,165 Z"
+          fill="rgba(232,220,200,0.85)" stroke="rgba(232,220,200,0.90)" stroke-width="1" stroke-linejoin="round"/>
+        <line x1="200" y1="165" x2="200" y2="456" stroke="rgba(232,220,200,0.10)" stroke-width="1" stroke-dasharray="4,6"/>
+      </svg>
+
+      <!-- UMBRELLA outline (460×380 viewBox) -->
+      <svg class="viewer-outline" id="outlineUmbrella" viewBox="0 0 460 380" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:none">
+        <path d="M 10,200 C 10,80 108,14 230,14 C 352,14 450,80 450,200"
+          fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round"/>
+        <path d="
+          M 10,200
+          Q 65,174 120,200
+          Q 175,174 230,200
+          Q 285,174 340,200
+          Q 395,174 450,200
+        " fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="butt"/>
+        <line x1="230" y1="200" x2="230" y2="310" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M 230,310 C 230,332 228,344 218,350 C 208,356 196,356 186,352 C 176,348 172,338 176,330"
+          fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="176" cy="330" r="4" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+        <line x1="230" y1="8" x2="230" y2="22" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="230" cy="14" r="5" fill="rgba(10,10,10,0.9)" stroke="rgba(255,255,255,0.80)" stroke-width="1.5"/>
+      </svg>
+
+    </div>
+
+    <!-- Controls -->
+    <div class="tshirt-controls">
+      <button type="button" class="ctrl-btn" onclick="adjustZoom(-0.15)" title="Zoom out">−</button>
+      <span class="ctrl-label" id="zoomLabel">100%</span>
+      <button type="button" class="ctrl-btn" onclick="adjustZoom(0.15)" title="Zoom in">+</button>
+      <button type="button" class="ctrl-reset" onclick="resetView()">Reset</button>
+    </div>
+    <p class="ctrl-hint">Drag to reposition · Scroll to zoom · Click outside to close</p>
+
+  </div>
+</div>
+
+
+<script>
+  // ── Config ─────────────────────────────────────────────────────────────────
+  const THUMBNAIL_SERVICE  = 'https://labs.wolfsonian.org/thumbnail-service/api/thumbnail';
+  const ISLANDORA_BASE_URL = 'https://digital.wolfsonian.org';
+  const CSV_PATH           = 'collection_primary.csv';
+
+  function buildThumbUrl(fullPath, w, h) {
+    if (!fullPath) return null;
+    const norm = fullPath.replace(/\\/g, '/');
+    return THUMBNAIL_SERVICE + '?path=' + encodeURIComponent(norm) + '&width=' + w + '&height=' + h;
+  }
+  function buildRecordUrl(node) {
+    if (!node) return '';
+    return ISLANDORA_BASE_URL + '/node/' + node;
+  }
+
+  // ── State ──────────────────────────────────────────────────────────────────
+  let csvRows = [];       // parsed CSV rows
+  let csvLoaded = false;
+  let csvLoading = false;
+  let searchMode = 'accession';
+  let currentZoom = 1.0;
+  let panX = 0, panY = 0;
+  let isDragging = false;
+  let dragStartX, dragStartY, dragStartPanX, dragStartPanY;
+
+  // Shape state
+  let currentShape = 'tshirt'; // 'tshirt' | 'tote' | 'umbrella'
+
+  const SHAPES = {
+    tshirt:   { label: 'T-Shirt',   stageW: 440, stageH: 480 },
+    tote:     { label: 'Tote Bag',  stageW: 400, stageH: 460 },
+    umbrella: { label: 'Umbrella',  stageW: 460, stageH: 380 },
+    mug:      { label: 'Mug',       stageW: 440, stageH: 420 },
+  };
+
+  function getShapeLabel() { return SHAPES[currentShape].label; }
+
+  function setShape(shape) {
+    currentShape = shape;
+    const stage = document.getElementById('tshirtStage');
+    stage.className = 'viewer-stage shape-' + shape;
+
+    // Toggle outline SVGs
+    document.getElementById('outlineTshirt').style.display   = shape === 'tshirt'   ? '' : 'none';
+    document.getElementById('outlineTote').style.display     = shape === 'tote'     ? '' : 'none';
+    document.getElementById('outlineUmbrella').style.display = shape === 'umbrella' ? '' : 'none';
+    document.getElementById('outlineMug').style.display      = shape === 'mug'      ? '' : 'none';
+
+    // Update tab active state
+    ['tshirt','tote','umbrella','mug'].forEach(s => {
+      const btn = document.getElementById('tab' + s.charAt(0).toUpperCase() + s.slice(1));
+      if (btn) btn.classList.toggle('active', s === shape);
+    });
+
+    resetView();
+  }
+
+  // Pagination / shuffle state
+  let currentResults = [];   // full matched result set
+  let shuffledResults = [];  // Fisher-Yates shuffled copy
+  let currentPage = 0;
+  const PAGE_SIZE = 20;
+
+  // ── CSV Loading ─────────────────────────────────────────────────────────────
+  function setLoading(on) {
+    document.getElementById('loadingBar').classList.toggle('active', on);
+  }
+
+  function setStatus(msg) {
+    document.getElementById('statusMsg').textContent = msg;
+  }
+
+  async function loadCSV() {
+    if (csvLoaded || csvLoading) return;
+    csvLoading = true;
+    setStatus('Loading collection data…');
+    setLoading(true);
+    try {
+      const res = await fetch(CSV_PATH);
+      if (!res.ok) throw new Error(`HTTP ${res.status} — check CSV path`);
+      const text = await res.text();
+      csvRows = parseCSV(text);
+      csvLoaded = true;
+      setStatus(`${csvRows.length.toLocaleString()} objects indexed`);
+      setTimeout(() => setStatus(''), 3000);
+    } catch (e) {
+      setStatus(`⚠ Could not load collection data: ${e.message}`);
+      console.error('CSV load error:', e);
+    } finally {
+      csvLoading = false;
+      setLoading(false);
+    }
+  }
+
+  function parseCSV(text) {
+    const lines = text.split('\n');
+    if (!lines.length) return [];
+    const headers = parseCSVLine(lines[0]);
+    const rows = [];
+    for (let i = 1; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line) continue;
+      const vals = parseCSVLine(line);
+      const obj = {};
+      headers.forEach((h, idx) => obj[h.trim()] = (vals[idx] || '').trim());
+      rows.push(obj);
+    }
+    return rows;
+  }
+
+  function parseCSVLine(line) {
+    const result = [];
+    let inQuotes = false, cur = '';
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i+1] === '"') { cur += '"'; i++; }
+        else { inQuotes = !inQuotes; }
+      } else if (ch === ',' && !inQuotes) {
+        result.push(cur); cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    result.push(cur);
+    return result;
+  }
+
+  // ── Search ─────────────────────────────────────────────────────────────────
+  function setMode(mode) {
+    searchMode = mode;
+    document.getElementById('tabAccession').classList.toggle('active', mode === 'accession');
+    document.getElementById('tabSubject').classList.toggle('active', mode === 'subject');
+    const input = document.getElementById('searchInput');
+    const hint  = document.getElementById('searchHint');
+    input.value = '';
+    closeDropdown();
+    if (mode === 'accession') {
+      input.placeholder = 'e.g. 85.4.91';
+      hint.textContent = 'Enter an accession number — partial matches supported';
+    } else {
+      input.placeholder = 'Choose a subject theme…';
+      hint.textContent = 'Click the field to see all 13 themes, or type to filter';
+    }
+    input.focus();
+    if (mode === 'subject') setTimeout(() => buildDropdown(''), 10);
+  }
+
+  // ── Autocomplete ───────────────────────────────────────────────────────────
+  let acActiveIdx = -1;
+
+  function buildDropdown(query) {
+    const dropdown = document.getElementById('acDropdown');
+    if (searchMode !== 'subject') { dropdown.innerHTML = ''; return; }
+    const q = (query || '').toLowerCase();
+    const list = typeof SUBJECT_LIST !== 'undefined' ? SUBJECT_LIST : [];
+    // Show all 13 when input is empty/focused; filter as user types
+    const matches = q
+      ? list.filter(s => s.v.toLowerCase().includes(q))
+      : list;
+    if (!matches.length) { dropdown.innerHTML = ''; return; }
+    dropdown.innerHTML = matches.map((s, i) => {
+      const label = s.v;
+      const hi = q
+        ? label.replace(new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')', 'gi'), '<mark>$1</mark>')
+        : label;
+      return `<div class="ac-item" data-val="${escHtml(label)}" data-idx="${i}">${hi}</div>`;
+    }).join('');
+    acActiveIdx = -1;
+  }
+
+  function closeDropdown() {
+    document.getElementById('acDropdown').innerHTML = '';
+    acActiveIdx = -1;
+  }
+
+  function selectSubject(val) {
+    document.getElementById('searchInput').value = val;
+    closeDropdown();
+    runSearch();
+  }
+
+  function navigateDropdown(dir) {
+    const items = document.querySelectorAll('#acDropdown .ac-item');
+    if (!items.length) return false;
+    items.forEach(el => el.classList.remove('active'));
+    acActiveIdx = Math.max(-1, Math.min(items.length - 1, acActiveIdx + dir));
+    if (acActiveIdx >= 0) {
+      items[acActiveIdx].classList.add('active');
+      document.getElementById('searchInput').value = items[acActiveIdx].dataset.val;
+    }
+    return true;
+  }
+
+  const searchInput = document.getElementById('searchInput');
+  searchInput.addEventListener('focus', () => { if (searchMode === 'subject') buildDropdown(searchInput.value.trim()); });
+  searchInput.addEventListener('click', () => { if (searchMode === 'subject') buildDropdown(searchInput.value.trim()); });
+  searchInput.addEventListener('input', () => buildDropdown(searchInput.value.trim()));
+  searchInput.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); navigateDropdown(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); navigateDropdown(-1); }
+    else if (e.key === 'Escape') closeDropdown();
+    else if (e.key === 'Enter') { closeDropdown(); runSearch(); }
+  });
+  document.addEventListener('mousedown', e => {
+    const wrap = document.getElementById('autocompleteWrap');
+    if (!wrap.contains(e.target)) {
+      closeDropdown();
+      return;
+    }
+    // Handle click on a dropdown item via data-val (avoids inline handler quoting issues)
+    const item = e.target.closest('.ac-item');
+    if (item && item.dataset.val) {
+      selectSubject(item.dataset.val);
+    }
+  });
+
+  // ── Search ─────────────────────────────────────────────────────────────────
+  async function runSearch() {
+    const query = document.getElementById('searchInput').value.trim();
+    if (!query) return;
+
+    if (!csvLoaded) await loadCSV();
+    if (!csvLoaded) return;
+
+    setLoading(true);
+    const q = query.toLowerCase();
+
+    if (searchMode === 'accession') {
+      currentResults = csvRows.filter(r => r.accession && r.accession.toLowerCase().includes(q));
+    } else {
+      // Match against the curated category's terms array
+      const list = typeof SUBJECT_LIST !== 'undefined' ? SUBJECT_LIST : [];
+      const cat  = list.find(s => s.v.toLowerCase() === q);
+      if (cat) {
+        // Exact category match — use controlled vocabulary terms
+        const termSet = new Set(cat.terms.map(t => t.toLowerCase()));
+        currentResults = csvRows.filter(r => {
+          if (!r.subject) return false;
+          return r.subject.split('|').some(t => termSet.has(t.trim().toLowerCase()));
+        });
+      } else {
+        // Fallback: plain text search across subject field
+        currentResults = csvRows.filter(r => (r.subject || '').toLowerCase().includes(q));
+      }
+    }
+
+    setLoading(false);
+
+    // Shuffle and show first page
+    shuffledResults = fisherYates([...currentResults]);
+    currentPage = 0;
+    renderPage(query);
+  }
+
+  // Fisher-Yates shuffle
+  function fisherYates(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function showNextPage() {
+    currentPage++;
+    // If we've exhausted the shuffled set, reshuffle and start again
+    if (currentPage * PAGE_SIZE >= shuffledResults.length) {
+      shuffledResults = fisherYates([...currentResults]);
+      currentPage = 0;
+    }
+    renderPage(document.getElementById('searchInput').value.trim());
+    document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ── Render Page ─────────────────────────────────────────────────────────────
+  function renderPage(query) {
+    const section   = document.getElementById('resultsSection');
+    const grid      = document.getElementById('resultsGrid');
+    const count     = document.getElementById('resultsCount');
+    const pageInd   = document.getElementById('pageIndicator');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const state     = document.getElementById('statePanel');
+
+    if (!currentResults.length) {
+      section.style.display = 'none';
+      state.style.display = 'block';
+      state.innerHTML = `<div class="state-icon" style="opacity:0.4"><svg width="28" height="28" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5"/><line x1="12" y1="12" x2="18" y2="18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div><p>No results for "<strong>${escHtml(query)}</strong>"</p>`;
+      return;
+    }
+
+    state.style.display = 'none';
+    section.style.display = 'block';
+    document.getElementById('resetBtn').classList.add('visible');
+
+    const total = currentResults.length;
+    const totalPages = Math.ceil(total / PAGE_SIZE);
+    const start = currentPage * PAGE_SIZE;
+    const page  = shuffledResults.slice(start, start + PAGE_SIZE);
+
+    count.textContent = `${total.toLocaleString()} object${total !== 1 ? 's' : ''} found`;
+    pageInd.textContent = totalPages > 1 ? `batch ${currentPage + 1} of ${totalPages}` : '';
+    shuffleBtn.disabled = total <= PAGE_SIZE;
+    shuffleBtn.querySelector('span').textContent = (currentPage + 1 >= totalPages) ? 'Reshuffle' : 'Next 20';
+
+    grid.innerHTML = '';
+    // Lock grid until all thumbnails settle
+    const banner = document.getElementById('galleryBanner');
+    const imagesWithUrls = page.filter(row => buildThumbUrl(row.full_path, 300, 300));
+    if (imagesWithUrls.length > 0) {
+      grid.classList.add('gallery-loading');
+      banner.classList.add('visible');
+      let pending = imagesWithUrls.length;
+      function onSettle() {
+        pending--;
+        if (pending <= 0) {
+          grid.classList.remove('gallery-loading');
+          banner.classList.add('ready');
+          document.getElementById('galleryBannerText').textContent = 'Choose an image to see it as apparel';
+        }
+      }
+    }
+
+    page.forEach(row => {
+      const thumbUrl = buildThumbUrl(row.full_path, 300, 300);
+      const card = document.createElement('div');
+      card.className = 'result-card';
+      card.onclick = () => openModal(row);
+      if (thumbUrl) {
+        const img = document.createElement('img');
+        img.className = 'result-thumb';
+        img.alt = row.title ? 'Collection object: ' + row.title : 'Collection object';
+        img.loading = 'lazy';
+        img.src = thumbUrl;
+        img.onload  = onSettle;
+        img.onerror = () => { img.replaceWith(makePlaceholder(row.accession)); onSettle(); };
+        card.appendChild(img);
+      } else {
+        card.appendChild(makePlaceholder(row.accession));
+      }
+      const overlay = document.createElement('div');
+      overlay.className = 'card-overlay';
+      overlay.innerHTML = '<span class="card-overlay-label">View Apparel Options</span>';
+      card.appendChild(overlay);
+      const meta = document.createElement('div');
+      meta.className = 'result-meta';
+      meta.innerHTML = `<p class="result-accession">${escHtml(row.accession)}</p>
+                        <p class="result-title">${escHtml(row.title)}</p>`;
+      card.appendChild(meta);
+      grid.appendChild(card);
+    });
+  }
+
+  // Keep old name as alias for anything that might call it
+  function renderResults(results, query) { renderPage(query); }
+
+  function makePlaceholder(acc) {
+    const d = document.createElement('div');
+    d.className = 'result-thumb-placeholder';
+    d.textContent = acc;
+    return d;
+  }
+
+  function escHtml(str) {
+    const d = document.createElement('div');
+    d.appendChild(document.createTextNode(str || ''));
+    return d.innerHTML;
+  }
+
+  // ── Modal ──────────────────────────────────────────────────────────────────
+  function openModal(row) {
+    // Always open on t-shirt
+    setShape('tshirt');
+    document.getElementById('modalAccession').textContent = row.accession;
+    document.getElementById('modalTitle').textContent = row.title || 'Untitled';
+    document.getElementById('modalDate').textContent = [row.date, row.place].filter(Boolean).join(' · ');
+
+    const fullUrl = buildThumbUrl(row.full_path, 1280, 1024);
+    const recordUrl = buildRecordUrl(row.node);
+
+    const img = document.getElementById('tshirtImage');
+    img.style.opacity = '0.3';
+    img.onerror = () => {
+      img.style.opacity = '1';
+      img.style.display = 'none';
+    };
+    img.onload = () => { img.style.opacity = '1'; img.style.display = ''; };
+    img.style.display = '';
+    img.src = fullUrl || '';
+    img.alt = row.title ? 'Collection object: ' + row.title : 'Collection object';
+
+    // Update catalog link if present
+    const catLink = document.getElementById('modalCatalogLink');
+    if (catLink) { catLink.href = recordUrl; catLink.style.display = recordUrl ? '' : 'none'; }
+
+    resetView();
+    _modalOpener = document.activeElement;
+    document.getElementById('tshirtModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    // Move focus into modal
+    setTimeout(() => {
+      const closeBtn = document.querySelector('.modal-close');
+      if (closeBtn) closeBtn.focus();
+    }, 50);
+  }
+
+  let _modalOpener = null;
+
+  function closeModal() {
+    document.getElementById('tshirtModal').classList.remove('open');
+    document.body.style.overflow = '';
+    if (_modalOpener) { _modalOpener.focus(); _modalOpener = null; }
+  }
+
+  // Focus trap: keep Tab/Shift+Tab within modal while open
+  document.getElementById('tshirtModal').addEventListener('keydown', function(e) {
+    if (e.key !== 'Tab') return;
+    const focusable = Array.from(this.querySelectorAll(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    )).filter(el => !el.disabled && el.offsetParent !== null);
+    if (!focusable.length) return;
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (e.shiftKey) {
+      if (document.activeElement === first) { e.preventDefault(); last.focus(); }
+    } else {
+      if (document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+
+  document.getElementById('tshirtModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('tshirtModal')) closeModal();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // ── Zoom / Pan ─────────────────────────────────────────────────────────────
+  function applyTransform() {
+    document.getElementById('tshirtImage').style.transform =
+      `translate(${panX}px, ${panY}px) scale(${currentZoom})`;
+    document.getElementById('zoomLabel').textContent = Math.round(currentZoom * 100) + '%';
+  }
+
+  function adjustZoom(delta) {
+    currentZoom = Math.max(0.4, Math.min(3.0, currentZoom + delta));
+    applyTransform();
+  }
+
+  function resetView() {
+    currentZoom = 1.0; panX = 0; panY = 0;
+    applyTransform();
+  }
+
+  const container = document.getElementById('imageContainer');
+
+  container.addEventListener('mousedown', e => {
+    isDragging = true;
+    dragStartX = e.clientX; dragStartY = e.clientY;
+    dragStartPanX = panX; dragStartPanY = panY;
+    e.preventDefault();
+  });
+  window.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    panX = dragStartPanX + (e.clientX - dragStartX);
+    panY = dragStartPanY + (e.clientY - dragStartY);
+    applyTransform();
+  });
+  window.addEventListener('mouseup', () => { isDragging = false; });
+
+  container.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    isDragging = true;
+    dragStartX = e.touches[0].clientX; dragStartY = e.touches[0].clientY;
+    dragStartPanX = panX; dragStartPanY = panY;
+  }, { passive: true });
+  container.addEventListener('touchmove', e => {
+    if (!isDragging || e.touches.length !== 1) return;
+    panX = dragStartPanX + (e.touches[0].clientX - dragStartX);
+    panY = dragStartPanY + (e.touches[0].clientY - dragStartY);
+    applyTransform();
+  }, { passive: true });
+  container.addEventListener('touchend', () => { isDragging = false; });
+
+  container.addEventListener('wheel', e => {
+    e.preventDefault();
+    currentZoom = Math.max(0.4, Math.min(3.0, currentZoom + (e.deltaY < 0 ? 0.12 : -0.12)));
+    applyTransform();
+  }, { passive: false });
+
+  // Info section toggle
+  function openInfo(id) {
+    const el = document.getElementById(id);
+    el.open = true;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ── Reset ──────────────────────────────────────────────────────
+  function resetAll() {
+    // Clear input and mode
+    document.getElementById('searchInput').value = '';
+    closeDropdown();
+    setMode('accession');
+
+    // Clear results state
+    currentResults = [];
+    shuffledResults = [];
+    currentPage = 0;
+
+    // Hide results, show initial state panel
+    document.getElementById('resultsSection').style.display = 'none';
+    const gb = document.getElementById('galleryBanner');
+    gb.classList.remove('visible');
+    gb.classList.remove('ready');
+    document.getElementById('galleryBannerText').textContent = 'Gallery loading — thumbnails must finish before opening the viewer';
+    document.getElementById('resultsGrid').innerHTML = '';
+    document.getElementById('resultsGrid').classList.remove('gallery-loading');
+
+    const state = document.getElementById('statePanel');
+    state.style.display = 'block';
+    state.innerHTML = `<div class="state-icon" style="display:flex;gap:8px;justify-content:center;opacity:0.5"><svg width="28" height="28" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:inline-block"><path d="M6,0 C6.5,1 7.5,2 10,2 C12.5,2 13.5,1 14,0 L20,4 L16.5,7.5 L15,6.5 L15,20 L5,20 L5,6.5 L3.5,7.5 L0,4 Z" fill="currentColor"/></svg><svg width="28" height="28" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block"><path d="M1,8 L19,8 L20,20 L0,20 Z" fill="currentColor"/><path d="M5,8 C5,4 6.5,1 8,1 C9.5,1 10.5,4 10.5,8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M9.5,8 C9.5,4 10.5,1 12,1 C13.5,1 15,4 15,8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><svg width="28" height="28" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block"><path d="M1,11 C1,5 5,1 10,1 C15,1 19,5 19,11" fill="currentColor"/><path d="M1,11 Q3.75,9 6.5,11 Q9.25,9 10,11 Q11.75,9 13.5,11 Q16.25,9 19,11" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="10" y1="11" x2="10" y2="18" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M10,18 C10,20 8,20 7,19" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg><svg width="28" height="28" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:inline-block"><rect x="1" y="4" width="13" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><ellipse cx="7.5" cy="4" rx="6.5" ry="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M14,7 C17,7 19,8.5 19,10.5 C19,12.5 17,14 14,14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></div><p>Search the collection above to begin</p>`;
+
+    // Hide reset button
+    document.getElementById('resetBtn').classList.remove('visible');
+  }
+
+  // ── Fullscreen ─────────────────────────────────────────────────
+  // Pre-load CSV on page load so search is instant
+  loadCSV();
+  // ── Zoom / Pan ─────────────────────────────────────────────────────────────
+  function applyTransform() {
+    document.getElementById('tshirtImage').style.transform =
+      `translate(${panX}px, ${panY}px) scale(${currentZoom})`;
+    document.getElementById('zoomLabel').textContent = Math.round(currentZoom * 100) + '%';
+  }
+
+
+
+  function resetView() {
+    currentZoom = 1.0; panX = 0; panY = 0;
+    applyTransform();
+  }
+</script>
+</body>
+</html>
